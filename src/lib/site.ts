@@ -10,6 +10,16 @@
  */
 export const SITE_URL = "https://favcn.atyb.dev";
 
+/**
+ * Absolute URL a route should point its `rel="canonical"` at. The root keeps
+ * its trailing slash, every other path drops it, so `/showcase/` and
+ * `/showcase` resolve to one address.
+ */
+export function canonicalUrl(pathname: string): string {
+  const path = pathname.replace(/\/+$/, "");
+  return path ? `${SITE_URL}${path}` : `${SITE_URL}/`;
+}
+
 export const SITE_NAME = "favcn";
 
 export const SITE_TITLE = "Free favicon generator for ico, png and touch icons | favcn";

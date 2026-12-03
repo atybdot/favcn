@@ -16,7 +16,7 @@ export const Route = createFileRoute("/$slug")({
 
     throw redirect({
       to: "/",
-      search: { tab },
+      hash: tab,
       statusCode: 301,
     });
   },
