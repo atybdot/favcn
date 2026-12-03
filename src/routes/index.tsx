@@ -3,13 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Generator } from "../components/generator";
 import { SeoContent } from "../components/seo-content";
 import Footer from "@/components/footer";
-import { parseGeneratorTab, type GeneratorTab } from "@/lib/generator-tabs";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { tab?: GeneratorTab } => {
-    const tab = parseGeneratorTab(search.tab);
-    return tab ? { tab } : {};
-  },
   component: HomeComponent,
 });
 

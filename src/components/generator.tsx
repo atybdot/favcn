@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, Activity, type ElementType } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   UploadCloud,
   Download,
@@ -22,7 +22,7 @@ import {
   createFaviconUrl,
   type RequiredSizes,
 } from "../lib/favicon";
-import type { GeneratorTab } from "../lib/generator-tabs";
+import { parseGeneratorTab, type GeneratorTab } from "../lib/generator-tabs";
 import { GradientPanel } from "./gradient-panel";
 import { TextPanel } from "./text-panel";
 import { EmojiPanel } from "./emoji-panel";
@@ -144,7 +144,7 @@ async function loadDroppedImage(
 // ---------------------------------------------------------------------------
 
 export function Generator({ onSourceChange }: { onSourceChange?: (hasSource: boolean) => void }) {
-  const search = useSearch({ from: "/" });
+  const hash = useLocation({ select: (location) => location.hash });
   const navigate = useNavigate({ from: "/" });
 
   const [sourceImage, setSourceImage] = useState<HTMLImageElement | null>(null);
@@ -246,18 +246,20 @@ export function Generator({ onSourceChange }: { onSourceChange?: (hasSource: boo
     setPreviewUrl(fileImageRef.current?.url ?? null);
   };
 
-  // A ?tab= link, the back button, or a keyword redirect can change the URL
+  // A #tab link, the back button, or a keyword redirect can change the URL
   // without remounting this component. Keep the panel in sync with the URL.
+  // The tab lives in the fragment so the crawler keeps seeing one URL.
   useEffect(() => {
-    if (!search.tab) return;
-    applyMode(TAB_TO_MODE[search.tab]);
-  }, [search.tab]);
+    const tab = parseGeneratorTab(hash);
+    if (!tab) return;
+    applyMode(TAB_TO_MODE[tab]);
+  }, [hash]);
 
   const handleModeChange = (newMode: UploadMode) => {
     applyMode(newMode);
     void navigate({
       to: "/",
-      search: { tab: MODE_TO_TAB[newMode] },
+      hash: MODE_TO_TAB[newMode],
       replace: true,
     });
   };

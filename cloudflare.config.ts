@@ -16,5 +16,14 @@ export default defineWorker({
   observability: {
     enabled: true,
   },
+  assets: {
+    // Prerendered pages are plain assets, so the asset layer answers them
+    // before the Worker runs and every `?ref=...` variant would get the same
+    // bytes. Route document paths through the Worker so request middleware can
+    // 301 the variants back to the clean URL instead. Add each new page here;
+    // the canonical for that page is its path with no trailing slash.
+    htmlHandling: "drop-trailing-slash",
+    runWorkerFirst: ["/", "/showcase"],
+  },
   domains: ["favcn.atyb.dev"],
 });

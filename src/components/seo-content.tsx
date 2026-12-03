@@ -68,7 +68,7 @@ export function SeoContent({ collapsed = false }: { collapsed?: boolean }) {
                 <button
                   key={link.tab}
                   type="button"
-                  onClick={() => void navigate({ to: "/", search: { tab: link.tab } })}
+                  onClick={() => void navigate({ to: "/", hash: link.tab })}
                   className="underline underline-offset-4 transition-colors hover:text-foreground"
                 >
                   {link.label}

@@ -30,6 +30,9 @@ export function parseGeneratorTab(input: unknown): GeneratorTab | undefined {
  * Keyword URLs that send visitors to the matching tab on the single page.
  * They are aliases, not separate pages, so the canonical stays `/`.
  *
+ * The tab itself lives in the URL fragment (`/#emoji`). Fragments never reach
+ * the server, so a shared tab link is still one URL to a crawler.
+ *
  * Keep the head terms (`/favicon-generator`, `/favicon-maker`) out of this
  * map. Those belong to the home page itself.
  */
