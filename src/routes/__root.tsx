@@ -13,8 +13,10 @@ import {
   SITE_OG_IMAGE,
   SITE_SOCIAL,
   SITE_TITLE,
+  SITE_UPDATED,
   SITE_URL,
   canonicalUrl,
+  sitePath,
 } from "../lib/site";
 import { FAQ_ITEMS, HOW_TO_STEPS } from "../lib/seo-content";
 
@@ -46,6 +48,23 @@ const SEO_SCRIPT = JSON.stringify({
       publisher: { "@id": `${SITE_URL}/#author` },
     },
     {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/#webpage`,
+      url: PAGE_URL,
+      name: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
+      dateModified: SITE_UPDATED,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#app` },
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: SITE_OG_IMAGE,
+        width: 1200,
+        height: 630,
+      },
+    },
+    {
       "@type": "WebApplication",
       "@id": `${SITE_URL}/#app`,
       name: SITE_NAME,
@@ -57,6 +76,7 @@ const SEO_SCRIPT = JSON.stringify({
       operatingSystem: "Any",
       browserRequirements: "Requires JavaScript and HTML5 canvas support",
       isAccessibleForFree: true,
+      dateModified: SITE_UPDATED,
       offers: {
         "@type": "Offer",
         price: "0",
@@ -164,12 +184,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "canonical", href: canonical },
-        { rel: "icon", type: "image/x-icon", href: "/favicon.ico", sizes: "48x48" },
-        { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
-        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
-        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
-        { rel: "manifest", href: "/site.webmanifest" },
-        { rel: "sitemap", type: "application/xml", href: "/sitemap.xml" },
+        { rel: "icon", type: "image/x-icon", href: sitePath("/favicon.ico"), sizes: "48x48" },
+        { rel: "icon", type: "image/png", sizes: "16x16", href: sitePath("/favicon-16x16.png") },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: sitePath("/favicon-32x32.png") },
+        { rel: "apple-touch-icon", sizes: "180x180", href: sitePath("/apple-touch-icon.png") },
+        { rel: "manifest", href: sitePath("/site.webmanifest") },
+        { rel: "sitemap", type: "application/xml", href: sitePath("/sitemap.xml") },
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         {
           rel: "preconnect",

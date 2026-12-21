@@ -7,44 +7,75 @@ export const FAQ_ITEMS = [
   {
     question: "What is a favicon generator?",
     answer:
-      "A favicon generator turns something you already have, like a logo or an emoji, into the icon files browsers and phones request. favcn renders favicon.ico, the png sizes, an apple touch icon, android icons, and site.webmanifest in a single download.",
+      "A favicon generator turns a logo, emoji or short text into the icon files browsers and phones request. favcn builds favicon.ico, the png sizes, an apple touch icon, android icons and site.webmanifest in one download.",
   },
   {
     question: "Is favcn free to use?",
     answer:
-      "Yes. favcn needs no account and there is no download limit. Every icon renders in your browser, so there is nothing to bill for.",
+      "Yes. favcn is free, needs no account and has no download limit. Every icon renders in your browser, so there is no server cost to pass on.",
   },
   {
     question: "Do my images get uploaded to a server?",
     answer:
-      "No. favcn draws everything with the canvas api inside your browser, so your image never leaves your device.",
+      "No. favcn draws every icon on a canvas inside your browser, so your image stays on your device.",
   },
   {
     question: "Can I make a favicon from an emoji?",
     answer:
-      "Yes. Open the emoji tab, choose one, and download. favcn renders it into the ICO and every png size in the bundle, up to the 512px android icon.",
+      "Yes. Open the emoji tab, choose one and download. favcn renders it into the ICO and every png size in the bundle, up to the 512px android icon.",
   },
   {
     question: "Can I make a favicon from text?",
     answer:
-      "Yes. Open the text tab, type one to three characters, then pick a font and the glyph colour. The background is optional, and the icon stays transparent without one. Geist, system, serif, mono and pixel fonts are all available.",
+      "Yes. Open the text tab and type one to three characters, then pick a font, weight and colour. Leave the background off to keep the icon transparent. Fonts include Geist Sans, Geist Mono, Geist Pixel, system UI, Arial, Georgia, Times New Roman and Courier New.",
   },
   {
     question: "Which files does the favicon bundle include?",
     answer:
-      "The zip contains favicon.ico with 16, 32 and 48px frames, the same three sizes as standalone pngs, a 180px apple touch icon, 192 and 512px android icons, and site.webmanifest.",
+      "The zip contains favicon.ico with 16, 32 and 48px frames, favicon-16x16.png, favicon-32x32.png, favicon-48x48.png, a 180px apple touch icon, 192px and 512px android icons, and site.webmanifest. You can also untick the bundle and download favicon.ico alone.",
   },
   {
-    question: "Does favcn work with Next.js, React, Svelte, Astro, and shadcn/ui?",
+    question: "What size should a favicon be?",
     answer:
-      "Yes. The bundle is plain icon files and link tags, so it drops into any of them. favcn prints snippets for Next.js App Router, Vite, Astro, and plain HTML, plus a shadcn CLI command that installs a Favicon component for you.",
+      "Browsers use 16x16 and 32x32 pixel icons, and 48x48 covers shortcuts and taskbar icons. favcn also exports a 180x180 apple touch icon, 192x192 and 512x512 android icons, and a web manifest with the android sizes.",
   },
+  {
+    question: "How do I add a favicon to Next.js, Vite, Astro or plain HTML?",
+    answer:
+      "Download the zip, put the files in your public folder, then paste the link tags favcn prints into the head of your page or layout. The tags are plain HTML, so they work in Next.js, Vite, Astro, Svelte, React and any other framework.",
+  },
+  {
+    question: "Does favcn work with shadcn/ui?",
+    answer:
+      "Yes. favcn prints a shadcn CLI command that installs a React Favicon component for your project. Run it in a shadcn/ui project, or copy the HTML link tags if you prefer.",
+  },
+  {
+    question: "Is favcn open source?",
+    answer:
+      "Yes. The source code is on GitHub at github.com/atybdot/favcn. The site is built by atyb.",
+  },
+  {
+    question: "Is favcn the same as other tools with a similar name?",
+    answer:
+      "No. favcn is the favicon generator at atyb.dev/favcn, built by atyb. It is not affiliated with any other product or channel that uses a similar name.",
+  },
+] as const;
+
+export const FAVICON_SIZES = [
+  { file: "favicon.ico", size: "16, 32 and 48px", use: "Browser tabs, bookmarks and shortcuts" },
+  { file: "favicon-16x16.png", size: "16px", use: "Browser tabs" },
+  { file: "favicon-32x32.png", size: "32px", use: "High density tabs and taskbars" },
+  { file: "favicon-48x48.png", size: "48px", use: "Google search results and shortcuts" },
+  { file: "apple-touch-icon.png", size: "180px", use: "iOS home screen" },
+  { file: "android-chrome-192x192.png", size: "192px", use: "Android home screen and manifest" },
+  { file: "android-chrome-512x512.png", size: "512px", use: "Android splash screen and manifest" },
+  { file: "site.webmanifest", size: "JSON", use: "Android and PWA metadata" },
 ] as const;
 
 export const HOW_TO_STEPS = [
   {
     name: "Choose a source",
-    text: "Drop an image, pick an emoji, type a few letters, or start from a shape or gradient. Your own browser tab shows the result live.",
+    text: "Drop an image, pick an emoji, type a few letters, or start from a shape or gradient. The browser tab shows the result live.",
   },
   {
     name: "Download the icons",
@@ -52,18 +83,18 @@ export const HOW_TO_STEPS = [
   },
   {
     name: "Add the files to your project",
-    text: "Unzip the icons into your public folder, then add the tags favcn prints. Snippets cover Next.js App Router, Vite, Astro, and plain HTML.",
+    text: "Unzip the icons into your public folder, then paste the link tags favcn prints into your site head. The tags work in Next.js, Vite, Astro, Svelte and plain HTML.",
   },
   {
     name: "Or run the shadcn CLI",
-    text: "In a shadcn/ui project, run the printed command instead. It installs a Favicon component that adds the tags for you.",
+    text: "In a shadcn/ui project, run the printed command instead. It installs a React Favicon component that renders the tags for you.",
   },
 ] as const;
 
 export const FEATURES = [
   {
     title: "image to favicon",
-    text: "Drop a png, jpg, svg, or webp. favcn keeps any transparency on the way down to 16px.",
+    text: "Drop a png, jpg, svg or webp. favcn keeps transparency on the way down to 16px.",
   },
   {
     title: "emoji favicon",
@@ -71,11 +102,11 @@ export const FEATURES = [
   },
   {
     title: "text favicon",
-    text: "Type one to three characters, choose a font and weight, and pick the glyph colour. Leave the background off and the icon stays transparent. The font list includes Geist pixel fonts.",
+    text: "Type one to three characters, choose a font and weight, and pick the glyph colour. Leave the background off and the icon stays transparent. Fonts include Geist Sans, Geist Mono and Geist Pixel.",
   },
   {
     title: "shapes and gradients",
-    text: "Start from a geometric shape or a gradient when there is no logo yet.",
+    text: "Start from a geometric shape or a gradient when you have no logo yet.",
   },
   {
     title: "one complete bundle",
@@ -83,6 +114,6 @@ export const FEATURES = [
   },
   {
     title: "nothing leaves your device",
-    text: "Rendering happens on canvas, on your machine. No file ever touches a server, and there is no account to create.",
+    text: "Rendering happens on canvas, on your machine. No file touches a server, and there is no account to create.",
   },
 ] as const;

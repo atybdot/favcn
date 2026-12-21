@@ -1,5 +1,26 @@
-# https://www.robotstxt.org/robotstxt.html
+# Crawlers are welcome. This file is served under /favcn; the origin root
+# robots.txt at https://atyb.dev/robots.txt covers the whole domain.
 User-agent: *
 Allow: /
 
-Sitemap: https://favcn.atyb.dev/sitemap.xml
+# AI search and assistant crawlers
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-Web
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://atyb.dev/favcn/sitemap.xml

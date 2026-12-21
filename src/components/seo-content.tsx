@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
-import { FAQ_ITEMS, FEATURES, HOW_TO_STEPS } from "@/lib/seo-content";
+import { FAQ_ITEMS, FAVICON_SIZES, FEATURES, HOW_TO_STEPS } from "@/lib/seo-content";
+import { SITE_UPDATED, SITE_UPDATED_DISPLAY } from "@/lib/site";
 
 const TAB_LINKS = [
   { tab: "image", label: "image to favicon" },
@@ -12,7 +13,6 @@ const TAB_LINKS = [
 ] as const;
 
 export function SeoContent({ collapsed = false }: { collapsed?: boolean }) {
-  const navigate = useNavigate({ from: "/" });
   const [isOpen, setIsOpen] = useState(!collapsed);
 
   // Collapse while the installation steps take over the page, expand again
@@ -29,12 +29,7 @@ export function SeoContent({ collapsed = false }: { collapsed?: boolean }) {
         onToggle={(event) => setIsOpen(event.currentTarget.open)}
       >
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-sm text-foreground">favicon guide</span>
-            <span className="font-mono text-[10px] text-muted-foreground">
-              steps, files and faq
-            </span>
-          </span>
+          <span className="text-sm text-foreground">favicon guide</span>
           <span
             aria-hidden="true"
             className="font-mono text-xs text-muted-foreground transition-transform group-open/guide:rotate-45"
@@ -44,15 +39,13 @@ export function SeoContent({ collapsed = false }: { collapsed?: boolean }) {
         </summary>
 
         <div className="space-y-14 pt-12">
-          <div className="space-y-3">
-            <h2 className="text-lg text-foreground">
-              free favicon generator, no uploads, no account
-            </h2>
+          <div id="about" className="space-y-3">
+            <h2 className="text-lg text-foreground">about favcn</h2>
             <p>
-              favcn turns a logo, photo, emoji, a couple of letters, a shape, or a gradient into
-              every icon file a browser or phone asks for. Everything runs on canvas inside this
-              tab, so the source file never leaves your device. If all you have is a png, the same
-              page works as a png to ico converter.
+              favcn is a free favicon maker. It turns a logo, photo, emoji, a couple of letters, a
+              shape, or a gradient into every icon file a browser or phone asks for. Everything runs
+              on canvas inside this tab, so the source file never leaves your device. If all you
+              have is a png, the same page works as a png to ico converter.
             </p>
             <p>
               The zip is plain icon files, so it works in any framework. favcn prints the exact
@@ -65,19 +58,48 @@ export function SeoContent({ collapsed = false }: { collapsed?: boolean }) {
               className="flex flex-wrap gap-x-4 gap-y-2 pt-1 font-mono text-[11px]"
             >
               {TAB_LINKS.map((link) => (
-                <button
+                <Link
                   key={link.tab}
-                  type="button"
-                  onClick={() => void navigate({ to: "/", hash: link.tab })}
+                  to="/"
+                  hash={link.tab}
                   className="underline underline-offset-4 transition-colors hover:text-foreground"
                 >
                   {link.label}
-                </button>
+                </Link>
               ))}
             </nav>
+            <p className="pt-1 font-mono text-[11px]">
+              Last updated <time dateTime={SITE_UPDATED}>{SITE_UPDATED_DISPLAY}</time>
+            </p>
           </div>
 
-          <div className="space-y-4">
+          <div id="sizes" className="space-y-4">
+            <h2 className="text-lg text-foreground">favicon sizes and files</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border text-foreground">
+                    <th className="py-2 pr-4 font-normal">file</th>
+                    <th className="py-2 pr-4 font-normal">size</th>
+                    <th className="py-2 font-normal">use</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {FAVICON_SIZES.map((row) => (
+                    <tr key={row.file} className="border-b border-border">
+                      <td className="py-2 pr-4 font-mono text-[11px] text-foreground">
+                        {row.file}
+                      </td>
+                      <td className="py-2 pr-4 whitespace-nowrap">{row.size}</td>
+                      <td className="py-2">{row.use}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="how-to" className="space-y-4">
             <h2 className="text-lg text-foreground">how to create a favicon in four steps</h2>
             <ol className="space-y-3">
               {HOW_TO_STEPS.map((step, index) => (
@@ -93,7 +115,7 @@ export function SeoContent({ collapsed = false }: { collapsed?: boolean }) {
             </ol>
           </div>
 
-          <div className="space-y-4">
+          <div id="features" className="space-y-4">
             <h2 className="text-lg text-foreground">what you get</h2>
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               {FEATURES.map((feature) => (
@@ -105,7 +127,7 @@ export function SeoContent({ collapsed = false }: { collapsed?: boolean }) {
             </dl>
           </div>
 
-          <div className="space-y-4">
+          <div id="faq" className="space-y-4">
             <h2 className="text-lg text-foreground">favicon generator faq</h2>
             <div className="divide-y divide-border border-y border-border">
               {FAQ_ITEMS.map((item) => (

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Square, Type } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -139,8 +140,7 @@ export function TextPanel({ onImageReady }: TextPanelProps): React.JSX.Element {
   }, [text, fontSize, textColor, backgroundColor, effectiveWeight, selectedFont]);
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* live preview */}
+    <div className="flex flex-col gap-5">
       <div className="flex justify-center">
         <canvas
           ref={previewRef}
@@ -150,104 +150,81 @@ export function TextPanel({ onImageReady }: TextPanelProps): React.JSX.Element {
         />
       </div>
 
-      {/* font selector */}
-      {/* text input */}
-      <div className="space-y-2">
-        <span className="text-[11px] text-muted-foreground">text (1-3 characters)</span>
-        <Input
-          value={text}
-          onChange={(e) => setText(e.target.value.slice(0, 3))}
-          placeholder="Ico"
-          maxLength={3}
-          className="font-mono text-lg"
-        />
+      <Input
+        value={text}
+        onChange={(e) => setText(e.target.value.slice(0, 3))}
+        placeholder="Ico"
+        maxLength={3}
+        aria-label="Text"
+        className="font-mono text-lg"
+      />
+
+      <div className="flex gap-2">
+        <Select value={selectedFont} onValueChange={(v) => v && setSelectedFont(v)}>
+          <SelectTrigger className="flex-1" aria-label="Font">
+            <SelectValue placeholder="Font">
+              {(value: string | null) => {
+                const font = FONTS.find((f) => f.value === value);
+                return font?.label ?? value ?? "Font";
+              }}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {FONTS.map((font) => (
+              <SelectItem key={font.value} value={font.value} style={{ fontFamily: font.family }}>
+                {font.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={effectiveWeight}
+          onValueChange={(v) => v && setFontWeight(v)}
+          disabled={isPixelFont}
+        >
+          <SelectTrigger className="w-28" aria-label="Weight">
+            <SelectValue placeholder="Weight">
+              {(value: string | null) => {
+                const weight = FONT_WEIGHTS.find((w) => w.value === value);
+                return weight?.label ?? value ?? "Weight";
+              }}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {FONT_WEIGHTS.map((weight) => (
+              <SelectItem key={weight.value} value={weight.value}>
+                {weight.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-      <div className="space-y-2">
-        <span className="text-[11px] text-muted-foreground">font</span>
-        <div className="flex gap-2">
-          <Select value={selectedFont} onValueChange={(v) => v && setSelectedFont(v)}>
-            <SelectTrigger className="flex-1">
-              <SelectValue placeholder="Select font">
-                {(value: string | null) => {
-                  const font = FONTS.find((f) => f.value === value);
-                  return font?.label ?? value ?? "Select font";
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <div className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground">Geist</div>
-              {FONTS.filter((f) => f.value.startsWith("geist")).map((font) => (
-                <SelectItem key={font.value} value={font.value} style={{ fontFamily: font.family }}>
-                  {font.label}
-                </SelectItem>
-              ))}
-              <div className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground">
-                System
-              </div>
-              {FONTS.filter((f) => !f.value.startsWith("geist")).map((font) => (
-                <SelectItem key={font.value} value={font.value} style={{ fontFamily: font.family }}>
-                  {font.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={effectiveWeight}
-            onValueChange={(v) => v && setFontWeight(v)}
-            disabled={isPixelFont}
+
+      <div className="flex gap-1" role="group" aria-label="Size">
+        {FONT_SIZES.map((s) => (
+          <button
+            key={s.value}
+            type="button"
+            onClick={() => setFontSize(s.value)}
+            className={cn(
+              "flex-1 rounded-none border px-2 py-1 text-[11px] font-medium transition-colors",
+              fontSize === s.value
+                ? "border-foreground bg-foreground text-background"
+                : "border-border text-muted-foreground hover:border-foreground/50",
+            )}
           >
-            <SelectTrigger className="w-28">
-              <SelectValue placeholder="Weight">
-                {(value: string | null) => {
-                  const weight = FONT_WEIGHTS.find((w) => w.value === value);
-                  return weight?.label ?? value ?? "Weight";
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {FONT_WEIGHTS.map((weight) => (
-                <SelectItem key={weight.value} value={weight.value}>
-                  {weight.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+            {s.label}
+          </button>
+        ))}
       </div>
 
-      {/* font size */}
-      <div className="space-y-2">
-        <span className="text-[11px] text-muted-foreground">size</span>
-        <div className="flex gap-1">
-          {FONT_SIZES.map((s) => (
-            <button
-              key={s.value}
-              type="button"
-              onClick={() => setFontSize(s.value)}
-              className={cn(
-                "flex-1 rounded-none border px-2 py-1 text-[11px] font-medium transition-colors",
-                fontSize === s.value
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:border-foreground/50",
-              )}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* colors */}
-      <div className="flex flex-col gap-4">
-        {/* text color */}
-        <div className="space-y-2">
-          <span className="text-[11px] text-muted-foreground">text color</span>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2" role="group" aria-label="Text color">
+          <Type size={12} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           <ColorSwatchPicker value={textColor} onChange={setTextColor} />
         </div>
-
-        {/* background color */}
-        <div className="space-y-2">
-          <span className="text-[11px] text-muted-foreground">background</span>
+        <div className="flex items-center gap-2" role="group" aria-label="Background">
+          <Square size={12} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           <ColorSwatchPicker
             value={backgroundColor}
             onChange={setBackgroundColor}

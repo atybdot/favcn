@@ -1,8 +1,10 @@
 {
   "plugins": null,
   "categories": {},
+  "jsPlugins": ["oxlint-plugin-slimdeer"],
   "rules": {
-    "complexity": ["error", { "max": 12 }]
+    "complexity": ["error", { "max": 12 }],
+    "slimdeer/compressible-image": "error"
   },
   "settings": {
     "jsx-a11y": {
@@ -40,9 +42,9 @@
   "ignorePatterns": [
     "node_modules/**",
     "dist/**",
+    ".cloudflare/**",
     ".wrangler/**",
     "coverage/**",
-    "src/routeTree.gen.ts",
-    "worker-configuration.d.ts"
+    "src/routeTree.gen.ts"
   ]
 }

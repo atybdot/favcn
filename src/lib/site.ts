@@ -3,12 +3,19 @@
  *
  * Keep this file dependency-free: it is imported by `vite.config.ts` at build
  * time (for the sitemap host) and by client/server components at runtime.
- *
- * When deploying under a sub-path (for example `https://atyb.dev/favcn`),
- * update `SITE_URL` here and the matching `base`/`basepath` options in
- * `vite.config.ts` and `router.tsx`.
  */
-export const SITE_URL = "https://favcn.atyb.dev";
+export const SITE_BASE_PATH = "/favcn";
+
+export const SITE_URL = `https://atyb.dev${SITE_BASE_PATH}`;
+
+/**
+ * Prefix a root-relative path with the mount path. Use this for files that
+ * live in `public/` and for links in document head.
+ */
+export function sitePath(pathname = "/"): string {
+  const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return `${SITE_BASE_PATH}${path}`;
+}
 
 /**
  * Absolute URL a route should point its `rel="canonical"` at. The root keeps
@@ -25,7 +32,7 @@ export const SITE_NAME = "favcn";
 export const SITE_TITLE = "Free favicon generator for ico, png and touch icons | favcn";
 
 export const SITE_DESCRIPTION =
-  "Turn an image, emoji, text, shape or gradient into favicon.ico, png sizes, an apple touch icon and android icons. Runs in your browser, no upload, no account.";
+  "Free favicon generator for ico, png, apple touch and android icons. Use an image, emoji, text, shape or gradient. Runs in your browser, no upload, no account.";
 
 export const SITE_KEYWORDS = [
   "favicon generator",
@@ -57,3 +64,6 @@ export const SITE_SOCIAL = {
 } as const;
 
 export const SITE_OG_IMAGE = `${SITE_URL}/opengraph.png`;
+
+export const SITE_UPDATED = "2026-12-22";
+export const SITE_UPDATED_DISPLAY = "22 December 2026";

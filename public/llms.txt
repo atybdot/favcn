@@ -1,0 +1,31 @@
+# favcn
+
+> Free favicon generator that runs in your browser. Turn an image, emoji, text, shape or gradient into favicon.ico, png sizes, an apple touch icon, android icons and a web manifest. No account, no upload, no server.
+
+## Key facts
+
+- Canonical URL: https://atyb.dev/favcn/
+- Price: free. No account and no download limit.
+- Privacy: every icon renders on a canvas in the browser. Source files never leave the device.
+- Inputs: png, jpg, svg, webp, emoji, one to three characters of text, geometric shapes and gradients.
+- Outputs: favicon.ico with 16, 32 and 48px frames; favicon-16x16.png, favicon-32x32.png and favicon-48x48.png; apple-touch-icon.png at 180px; android-chrome-192x192.png and android-chrome-512x512.png; site.webmanifest.
+- ICO only option: untick the bundle to download favicon.ico alone.
+- Framework support: the bundle is plain icon files and HTML link tags, so it works in Next.js, Vite, Astro, Svelte, React and plain HTML.
+- shadcn/ui: run `npx shadcn@latest add https://atyb.dev/favcn/registry/favicon-bundle.json` to install a React Favicon component. The ICO-only registry entry is https://atyb.dev/favcn/registry/favicon-ico.json.
+- Author: atyb (https://atyb.me).
+- Source code: https://github.com/atybdot/favcn
+- Last updated: 2026-12-22
+- Name note: favcn is the favicon generator at atyb.dev/favcn, built by atyb. It is not affiliated with any other product or channel that uses a similar name.
+
+## Pages
+
+- [Favicon generator](https://atyb.dev/favcn/): the tool, favicon guide, how-to steps and FAQ.
+
+## Common questions
+
+- Is favcn free? Yes. It needs no account and has no download limit.
+- Are images uploaded? No. All rendering happens in the browser.
+- What sizes are included? ICO frames at 16, 32 and 48px; pngs at 16, 32 and 48px; apple touch icon at 180px; android icons at 192 and 512px; plus site.webmanifest.
+- Can I make an emoji favicon? Yes. Open the emoji tab and download the bundle.
+- Can I make a text favicon? Yes. Open the text tab, type one to three characters, then pick a font, weight and colour.
+- Can I convert png to ico? Yes. Drop a png on the image tab and download favicon.ico.

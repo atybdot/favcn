@@ -1,16 +1,7 @@
 import { useState, useEffect, useRef, Activity, type ElementType } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import {
-  UploadCloud,
-  Download,
-  X,
-  ImageIcon,
-  SmilePlus,
-  Palette,
-  Type,
-  Shapes,
-} from "lucide-react";
+import { UploadCloud, Download, ImageIcon, SmilePlus, Palette, Type, Shapes } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -29,6 +20,7 @@ import { EmojiPanel } from "./emoji-panel";
 import { ShapePanel } from "./shape-panel";
 import { ModeToggle } from "./mode-toggle";
 import { InstallationSection } from "./installation-section";
+import { SourcePreview } from "./source-preview";
 
 // ---------------------------------------------------------------------------
 // Hoisted constants
@@ -320,20 +312,19 @@ export function Generator({ onSourceChange }: { onSourceChange?: (hasSource: boo
 
   return (
     <div className="flex min-w-0 flex-col gap-12">
-      {/* header */}
-      <header className="space-y-3">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl">favcn.</h1>
-            <p className="text-lg text-muted-foreground">free favicon generator</p>
-          </div>
+      <div className="flex flex-col gap-3">
+        <header className="flex items-center justify-between gap-4">
+          <h1 className="text-3xl">
+            favcn<span className="text-muted-foreground"> favicon generator</span>
+          </h1>
           <ModeToggle />
-        </div>
-        <p className="text-muted-foreground tracking-tight">
-          Start from an image, emoji, text, shape or gradient. Everything renders in this tab, so
-          nothing uploads.
+        </header>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Make a favicon from an image, emoji, text, shape or gradient. Export favicon.ico, png
+          sizes, an apple touch icon, android icons and a web manifest. Everything runs in your
+          browser, so no file is uploaded.
         </p>
-      </header>
+      </div>
 
       {/* mode toggle — data-driven loop */}
       <div className="-mb-6 flex flex-wrap gap-x-4 gap-y-2 border-b border-border">
@@ -363,48 +354,7 @@ export function Generator({ onSourceChange }: { onSourceChange?: (hasSource: boo
             <input {...getInputProps()} />
 
             {hasFilePreview ? (
-              <div className="relative flex flex-col items-center gap-4">
-                <button
-                  type="button"
-                  onClick={clearSource}
-                  className="absolute -right-2 -top-2 rounded-full border border-border bg-background p-1 text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <X size={14} />
-                </button>
-                <div className="flex items-end gap-6">
-                  <div className="space-y-2 text-center">
-                    <img
-                      src={previewUrl}
-                      className="size-24 rounded-md border border-border checkerboard object-cover"
-                      alt="Preview"
-                    />
-                    <span className="text-[10px] text-muted-foreground">original</span>
-                  </div>
-                  <div className="space-y-2 text-center">
-                    <img
-                      src={previewUrl}
-                      className="size-8 rounded-sm border border-border checkerboard object-cover"
-                      alt="32px"
-                    />
-                    <span className="text-[10px] text-muted-foreground">32px</span>
-                  </div>
-                  <div className="space-y-2 text-center">
-                    <img
-                      src={previewUrl}
-                      className="size-4 rounded-sm border border-border checkerboard object-cover"
-                      alt="16px"
-                    />
-                    <span className="text-[10px] text-muted-foreground">16px</span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={open}
-                  className="text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
-                >
-                  change image
-                </button>
-              </div>
+              <SourcePreview url={previewUrl!} onClear={clearSource} onPick={open} />
             ) : (
               <div
                 {...getRootProps()}
@@ -415,13 +365,10 @@ export function Generator({ onSourceChange }: { onSourceChange?: (hasSource: boo
                 }`}
               >
                 <UploadCloud size={20} className="text-muted-foreground" />
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">
-                    drop an image here, or{" "}
-                    <span className="text-foreground underline underline-offset-4">browse</span>
-                  </p>
-                  <p className="text-[10px] text-muted-foreground/60">png, svg, jpg, webp</p>
-                </div>
+                <p className="text-sm text-muted-foreground">
+                  drop image or{" "}
+                  <span className="text-foreground underline underline-offset-4">browse</span>
+                </p>
               </div>
             )}
           </>
@@ -454,21 +401,15 @@ export function Generator({ onSourceChange }: { onSourceChange?: (hasSource: boo
       {/* options + generate */}
       {sourceImage ? (
         <div className="flex flex-col gap-6 border-t border-border pt-6">
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <Checkbox
               id="downloadZip"
               checked={downloadZip}
               onCheckedChange={(checked) => setDownloadZip(checked === true)}
-              className="mt-0.5"
             />
-            <div className="space-y-1 leading-none">
-              <Label htmlFor="downloadZip" className="text-sm">
-                include the full bundle
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                png sizes, apple touch, android icons and the manifest alongside the ico
-              </p>
-            </div>
+            <Label htmlFor="downloadZip" className="text-sm">
+              bundle
+            </Label>
           </div>
 
           <Button
