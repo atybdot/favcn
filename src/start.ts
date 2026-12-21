@@ -5,7 +5,6 @@ import { SITE_BASE_PATH, SITE_URL } from "@/lib/site";
 
 const PRODUCTION_HOST = new URL(SITE_URL).hostname;
 const BASE_PREFIX = `${SITE_BASE_PATH}/`;
-const KNOWN_ROUTES = new Set(["/", "/showcase"]);
 const HOME_ALIASES = new Set(["favicon-generator", "favicon-maker", "free-favicon-generator"]);
 const ASSET_PREFIXES = ["/assets/", "/fonts/", "/registry/"];
 
@@ -23,7 +22,6 @@ function publicPath(pathname: string, controllerHost: boolean): string {
 function isKnownPath(pathname: string): boolean {
   return (
     pathname === "/" ||
-    KNOWN_ROUTES.has(pathname) ||
     pathname.includes(".") ||
     ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))
   );

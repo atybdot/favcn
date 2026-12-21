@@ -23,10 +23,6 @@ export default defineConfig({
         autoSubfolderIndex: true,
         crawlLinks: false,
         failOnError: true,
-        onSuccess: ({ page }) =>
-          page.path.replace(/\/+$/, "").endsWith("/showcase")
-            ? { sitemap: { exclude: true } }
-            : undefined,
       },
       sitemap: {
         enabled: true,

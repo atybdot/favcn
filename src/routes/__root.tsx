@@ -1,12 +1,6 @@
 import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
-import {
-  HeadContent,
-  Outlet,
-  Scripts,
-  createRootRouteWithContext,
-  useRouterState,
-} from "@tanstack/react-router";
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import { ThemeProvider } from "../components/theme-provider";
@@ -29,9 +23,6 @@ import { FAQ_ITEMS, HOW_TO_STEPS } from "../lib/seo-content";
 export interface RouterAppContext {}
 
 const PAGE_URL = `${SITE_URL}/`;
-
-const SHOWCASE_TITLE = "favcn showcase";
-const SHOWCASE_DESCRIPTION = "The favcn icon set at each exported size.";
 
 // Umami only collects on the production hostname, so previews and localhost
 // never land in the shared website.
@@ -131,20 +122,13 @@ const SEO_SCRIPT = JSON.stringify({
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: ({ matches }) => {
-    const pathname = matches[matches.length - 1]?.pathname ?? "/";
-    const canonical = canonicalUrl(pathname);
-    const isShowcase = pathname.replace(/\/+$/, "") === "/showcase";
-    const pageTitle = isShowcase ? SHOWCASE_TITLE : SITE_TITLE;
-    const pageDescription = isShowcase ? SHOWCASE_DESCRIPTION : SITE_DESCRIPTION;
-    const robots = isShowcase
-      ? "noindex, follow"
-      : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+    const canonical = canonicalUrl(matches[matches.length - 1]?.pathname ?? "/");
 
     return {
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title: pageTitle },
+        { title: SITE_TITLE },
         {
           name: "google-site-verification",
           content: "tScB5dspOXOEsV-TcnLLoiZBlttZQThCHxWLj7lKrgw",
@@ -153,9 +137,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           name: "msvalidate.01",
           content: "3B4A506002687A989DE1099C28E8A38A",
         },
-        { name: "description", content: pageDescription },
+        { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
-        { name: "robots", content: robots },
+        {
+          name: "robots",
+          content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        },
         { name: "author", content: SITE_NAME },
         { name: "creator", content: SITE_AUTHOR.name },
         { name: "publisher", content: SITE_NAME },
@@ -163,8 +150,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: SITE_NAME },
         { property: "og:locale", content: "en_US" },
-        { property: "og:title", content: pageTitle },
-        { property: "og:description", content: pageDescription },
+        { property: "og:title", content: SITE_TITLE },
+        { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:url", content: canonical },
         { property: "og:image", content: SITE_OG_IMAGE },
         { property: "og:image:type", content: "image/png" },
@@ -174,8 +161,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:site", content: SITE_SOCIAL.x },
         { name: "twitter:creator", content: SITE_SOCIAL.x },
-        { name: "twitter:title", content: pageTitle },
-        { name: "twitter:description", content: pageDescription },
+        { name: "twitter:title", content: SITE_TITLE },
+        { name: "twitter:description", content: SITE_DESCRIPTION },
         { name: "twitter:image", content: SITE_OG_IMAGE },
         { name: "twitter:image:alt", content: `${SITE_NAME} free favicon generator` },
         { name: "theme-color", content: "#0a0a0a" },
@@ -186,8 +173,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         { name: "mobile-web-app-capable", content: "yes" },
         { name: "format-detection", content: "telephone=no" },
         { name: "DC.language", content: "en" },
-        { name: "DC.title", content: pageTitle },
-        { name: "DC.description", content: pageDescription },
+        { name: "DC.title", content: SITE_TITLE },
+        { name: "DC.description", content: SITE_DESCRIPTION },
         { name: "DC.creator", content: SITE_AUTHOR.name },
         { name: "DC.publisher", content: SITE_NAME },
         { name: "referrer", content: "origin-when-cross-origin" },
@@ -225,9 +212,6 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("favcn-theme");if(t==="light"||t==="dark"){document.documentElement.classList.add(t)}else{document.documentElement.classList.add(window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}}catch(e){document.documentElement.classList.add("dark")}})()`;
 
 function RootDocument() {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isShowcase = pathname.replace(/\/+$/, "").endsWith("/showcase");
-
   useEffect(() => {
     if (import.meta.env.DEV) {
       void import("react-grab");
@@ -239,9 +223,7 @@ function RootDocument() {
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        {isShowcase ? null : (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SEO_SCRIPT }} />
-        )}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SEO_SCRIPT }} />
         {import.meta.env.PROD ? (
           <script
             defer
