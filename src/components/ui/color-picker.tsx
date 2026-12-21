@@ -2,11 +2,8 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { PipetteIcon } from "lucide-react";
-import {
-  Direction as DirectionPrimitive,
-  Slider as SliderPrimitive,
-  Slot as SlotPrimitive,
-} from "radix-ui";
+import { useDirection } from "@base-ui/react/direction-provider";
+import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,9 +36,7 @@ const INPUT_NAME = "ColorPickerInput";
 
 const colorFormats = ["hex", "rgb", "hsl", "hsb"] as const;
 
-interface DivProps extends React.ComponentProps<"div"> {
-  asChild?: boolean;
-}
+type DivProps = React.ComponentProps<"div">;
 
 type RootElement = React.ComponentRef<typeof ColorPicker>;
 type AreaElement = React.ComponentRef<typeof ColorPickerArea>;
@@ -410,7 +405,6 @@ interface ColorPickerProps extends Omit<DivProps, "onValueChange"> {
   defaultFormat?: ColorFormat;
   onFormatChange?: (format: ColorFormat) => void;
   name?: string;
-  asChild?: boolean;
   disabled?: boolean;
   inline?: boolean;
   readOnly?: boolean;
@@ -549,7 +543,6 @@ function ColorPickerImpl(props: ColorPickerImplProps) {
     open: openProp,
     name,
     ref,
-    asChild,
     disabled,
     inline,
     modal,
@@ -560,7 +553,8 @@ function ColorPickerImpl(props: ColorPickerImplProps) {
 
   const store = useStoreContext(ROOT_IMPL_NAME);
 
-  const dir = DirectionPrimitive.useDirection(dirProp);
+  const providerDir = useDirection();
+  const dir = dirProp ?? providerDir;
 
   const [formTrigger, setFormTrigger] = React.useState<RootElement | null>(null);
   const composedRef = useComposedRefs(ref, (node) => setFormTrigger(node));
@@ -596,12 +590,10 @@ function ColorPickerImpl(props: ColorPickerImplProps) {
   const value = useStore((state) => rgbToHex(state.color));
   const open = useStore((state) => state.open);
 
-  const RootPrimitive = asChild ? SlotPrimitive.Slot : "div";
-
   if (inline) {
     return (
       <ColorPickerContext.Provider value={contextValue}>
-        <RootPrimitive {...rootProps} ref={composedRef} />
+        <div {...rootProps} ref={composedRef} />
         {isFormControl && (
           <VisuallyHiddenInput
             type="hidden"
@@ -625,7 +617,7 @@ function ColorPickerImpl(props: ColorPickerImplProps) {
         onOpenChange={(value) => store.setOpen(value)}
         modal={modal}
       >
-        <RootPrimitive {...rootProps} ref={composedRef} />
+        <div {...rootProps} ref={composedRef} />
         {isFormControl && (
           <VisuallyHiddenInput
             type="hidden"
@@ -685,7 +677,6 @@ function ColorPickerContent(props: React.ComponentProps<typeof PopoverContent>) 
 
 function ColorPickerArea(props: DivProps) {
   const {
-    asChild,
     onPointerDown: onPointerDownProp,
     onPointerMove: onPointerMoveProp,
     onPointerUp: onPointerUpProp,
@@ -769,10 +760,8 @@ function ColorPickerArea(props: DivProps) {
   const hue = hsv?.h ?? 0;
   const backgroundHue = hsvToRgb({ h: hue, s: 100, v: 100, a: 1 });
 
-  const AreaPrimitive = asChild ? SlotPrimitive.Slot : "div";
-
   return (
-    <AreaPrimitive
+    <div
       data-slot="color-picker-area"
       {...areaProps}
       className={cn(
@@ -812,11 +801,11 @@ function ColorPickerArea(props: DivProps) {
           top: `${100 - (hsv?.v ?? 0)}%`,
         }}
       />
-    </AreaPrimitive>
+    </div>
   );
 }
 
-function ColorPickerHueSlider(props: React.ComponentProps<typeof SliderPrimitive.Root>) {
+function ColorPickerHueSlider(props: SliderPrimitive.Root.Props<number>) {
   const { className, ...sliderProps } = props;
 
   const context = useColorPickerContext(HUE_SLIDER_NAME);
@@ -825,9 +814,9 @@ function ColorPickerHueSlider(props: React.ComponentProps<typeof SliderPrimitive
   const hsv = useStore((state) => state.hsv);
 
   const onValueChange = React.useCallback(
-    (values: number[]) => {
+    (value: number) => {
       const newHsv: HSVColorValue = {
-        h: values[0] ?? 0,
+        h: value,
         s: hsv?.s ?? 0,
         v: hsv?.v ?? 0,
         a: hsv?.a ?? 1,
@@ -845,19 +834,21 @@ function ColorPickerHueSlider(props: React.ComponentProps<typeof SliderPrimitive
       max={360}
       step={1}
       className={cn("relative flex w-full touch-none select-none items-center", className)}
-      value={[hsv?.h ?? 0]}
+      value={hsv?.h ?? 0}
       onValueChange={onValueChange}
       disabled={context.disabled}
     >
-      <SliderPrimitive.Track className="relative h-3 w-full grow overflow-hidden rounded-full bg-[linear-gradient(to_right,#ff0000_0%,#ffff00_16.66%,#00ff00_33.33%,#00ffff_50%,#0000ff_66.66%,#ff00ff_83.33%,#ff0000_100%)]">
-        <SliderPrimitive.Range className="absolute h-full" />
-      </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb className="block size-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none">
+        <SliderPrimitive.Track className="relative h-3 w-full grow overflow-hidden rounded-full bg-[linear-gradient(to_right,#ff0000_0%,#ffff00_16.66%,#00ff00_33.33%,#00ffff_50%,#0000ff_66.66%,#ff00ff_83.33%,#ff0000_100%)]">
+          <SliderPrimitive.Indicator className="absolute h-full" />
+        </SliderPrimitive.Track>
+        <SliderPrimitive.Thumb className="block size-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+      </SliderPrimitive.Control>
     </SliderPrimitive.Root>
   );
 }
 
-function ColorPickerAlphaSlider(props: React.ComponentProps<typeof SliderPrimitive.Root>) {
+function ColorPickerAlphaSlider(props: SliderPrimitive.Root.Props<number>) {
   const { className, ...sliderProps } = props;
 
   const context = useColorPickerContext(ALPHA_SLIDER_NAME);
@@ -867,8 +858,8 @@ function ColorPickerAlphaSlider(props: React.ComponentProps<typeof SliderPrimiti
   const hsv = useStore((state) => state.hsv);
 
   const onValueChange = React.useCallback(
-    (values: number[]) => {
-      const alpha = (values[0] ?? 0) / 100;
+    (value: number) => {
+      const alpha = value / 100;
       const newColor = { ...color, a: alpha };
       const newHsv = { ...hsv, a: alpha };
       store.setColor(newColor);
@@ -887,33 +878,35 @@ function ColorPickerAlphaSlider(props: React.ComponentProps<typeof SliderPrimiti
       step={1}
       disabled={context.disabled}
       className={cn("relative flex w-full touch-none select-none items-center", className)}
-      value={[Math.round((color?.a ?? 1) * 100)]}
+      value={Math.round((color?.a ?? 1) * 100)}
       onValueChange={onValueChange}
     >
-      <SliderPrimitive.Track
-        className="relative h-3 w-full grow overflow-hidden rounded-full"
-        style={{
-          background:
-            "linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%)",
-          backgroundSize: "8px 8px",
-          backgroundPosition: "0 0, 0 4px, 4px -4px, -4px 0px",
-        }}
-      >
-        <div
-          className="absolute inset-0 rounded-full"
+      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none">
+        <SliderPrimitive.Track
+          className="relative h-3 w-full grow overflow-hidden rounded-full"
           style={{
-            background: `linear-gradient(to right, transparent, ${gradientColor})`,
+            background:
+              "linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%)",
+            backgroundSize: "8px 8px",
+            backgroundPosition: "0 0, 0 4px, 4px -4px, -4px 0px",
           }}
-        />
-        <SliderPrimitive.Range className="absolute h-full" />
-      </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb className="block size-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+        >
+          <div
+            className="absolute inset-0 rounded-full"
+            style={{
+              background: `linear-gradient(to right, transparent, ${gradientColor})`,
+            }}
+          />
+          <SliderPrimitive.Indicator className="absolute h-full" />
+        </SliderPrimitive.Track>
+        <SliderPrimitive.Thumb className="block size-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+      </SliderPrimitive.Control>
     </SliderPrimitive.Root>
   );
 }
 
 function ColorPickerSwatch(props: DivProps) {
-  const { asChild, className, ...swatchProps } = props;
+  const { className, ...swatchProps } = props;
 
   const context = useColorPickerContext(SWATCH_NAME);
 
@@ -943,10 +936,8 @@ function ColorPickerSwatch(props: DivProps) {
 
   const ariaLabel = !color ? "No color selected" : `Current color: ${colorToString(color, format)}`;
 
-  const SwatchPrimitive = asChild ? SlotPrimitive.Slot : "div";
-
   return (
-    <SwatchPrimitive
+    <div
       role="img"
       aria-label={ariaLabel}
       data-slot="color-picker-swatch"

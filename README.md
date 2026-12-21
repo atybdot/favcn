@@ -22,20 +22,20 @@ pnpm install
 pnpm dev
 ```
 
-The dev server runs at http://localhost:3000.
+The dev server runs at http://localhost:3000/favcn/.
 
 ## Scripts
 
-| Command            | What it does                                                                 |
-| ------------------ | ---------------------------------------------------------------------------- |
-| `pnpm dev`         | Start the dev server                                                         |
-| `pnpm build`       | Production build, prerender and sitemap                                      |
-| `pnpm serve`       | Preview the production build                                                 |
-| `pnpm deploy`      | Build, then deploy to Cloudflare Workers                                     |
-| `pnpm cf-typegen`  | Regenerate `worker-configuration.d.ts` after changing `cloudflare.config.ts` |
-| `pnpm check-types` | Run `tsc --noEmit`                                                           |
-| `pnpm check`       | Lint and format every file                                                   |
-| `pnpm format`      | Format only                                                                  |
+| Command            | What it does                                                                    |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `pnpm dev`         | Start the dev server                                                            |
+| `pnpm build`       | Production build, prerender and sitemap                                         |
+| `pnpm serve`       | Preview the production build                                                    |
+| `pnpm deploy`      | Build, then deploy to Cloudflare Workers                                        |
+| `pnpm cf-typegen`  | Regenerate `.cloudflare/types/index.d.ts` after changing `cloudflare.config.ts` |
+| `pnpm check-types` | Run `tsc --noEmit`                                                              |
+| `pnpm check`       | Lint and format every file                                                      |
+| `pnpm format`      | Format only                                                                     |
 
 ## Layout
 
@@ -73,4 +73,10 @@ Design tokens live in `src/index.css`.
 
 ## Deployment
 
-`pnpm deploy` builds, then `wrangler` uploads the worker. The worker name and custom domain come from `cloudflare.config.ts`.
+`pnpm deploy` builds and uploads through `cf`, the Cloudflare CLI. The worker name and custom domain come from `cloudflare.config.ts`.
+
+The app is served at https://atyb.dev/favcn. `microfrontend-controller-worker` mounts the `favcn` service at `/favcn` and strips that prefix before forwarding to the worker, so Vite builds with base `/favcn/` and the router sets `/favcn` as its basepath. The prerendered HTML uses `/favcn/` paths directly, and the sitemap lists `https://atyb.dev/favcn/` URLs.
+
+`favcn.atyb.dev` stays attached to the worker so the zone's Single Redirect rule (`http_request_dynamic_redirect`) can send every request on that hostname to `https://atyb.dev/favcn` with a 301. The rule lives in the "Webstorizer redirects" ruleset on the `atyb.dev` zone.
+
+Pushes to `development` trigger Cloudflare Workers Builds. The build runs `pnpm install --frozen-lockfile && pnpm exec cf build` and the deploy runs `pnpm exec cf deploy --prebuilt`. Previews are off.

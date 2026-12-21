@@ -166,8 +166,7 @@ export function GradientPanel({ onImageReady }: GradientPanelProps): React.JSX.E
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* live preview */}
+    <div className="flex flex-col gap-5">
       <div className="flex justify-center">
         <canvas
           ref={previewRef}
@@ -177,199 +176,172 @@ export function GradientPanel({ onImageReady }: GradientPanelProps): React.JSX.E
         />
       </div>
 
-      {/* preset gradients */}
-      <div className="space-y-2">
-        <span className="text-[11px] text-muted-foreground">presets</span>
-        <div className="grid grid-cols-8 gap-1.5">
-          {GRADIENT_PRESETS.map((preset) => {
-            const gradientStyle = getGradientCss(preset);
-            const isSelected = selectedPreset?.id === preset.id;
-            return (
+      <div className="grid grid-cols-8 gap-1.5" role="group" aria-label="Presets">
+        {GRADIENT_PRESETS.map((preset) => {
+          const gradientStyle = getGradientCss(preset);
+          const isSelected = selectedPreset?.id === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              title={preset.name}
+              aria-label={preset.name}
+              aria-pressed={isSelected}
+              onClick={() => handlePresetSelect(preset)}
+              className={`aspect-square w-full rounded-sm border-none transition-all ${
+                isSelected
+                  ? "ring-1 ring-foreground ring-offset-1 ring-offset-background"
+                  : "hover:ring-1 hover:ring-muted-foreground"
+              }`}
+              style={{ background: gradientStyle }}
+            />
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-start gap-2">
+        {colors.map((color, i) => (
+          <div key={i} className="group relative">
+            <div className="w-28">
+              <ColorInput value={color} onChange={(v) => updateColor(i, v)} />
+            </div>
+            {colors.length > 2 && (
               <button
-                key={preset.id}
                 type="button"
-                title={preset.name}
-                onClick={() => handlePresetSelect(preset)}
-                className={`aspect-square w-full rounded-sm border-none transition-all ${
-                  isSelected
-                    ? "border-foreground ring-1 ring-foreground ring-offset-1 ring-offset-background"
-                    : "border-border hover:border-muted-foreground"
-                }`}
-                style={{ background: gradientStyle }}
-              />
-            );
-          })}
-        </div>
-        {selectedPreset && (
-          <p className="text-[10px] text-muted-foreground">
-            selected: <span className="text-foreground">{selectedPreset.name}</span>
-          </p>
+                aria-label="Remove color"
+                onClick={() => removeColor(i)}
+                className="absolute -right-1.5 -top-1.5 hidden rounded-full border border-border bg-background p-0.5 text-muted-foreground transition-colors hover:text-foreground group-hover:block"
+              >
+                <X size={8} />
+              </button>
+            )}
+          </div>
+        ))}
+        {colors.length < 4 && (
+          <button
+            type="button"
+            onClick={addColor}
+            aria-label="Add color"
+            title="Add color"
+            className="flex size-8 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground"
+          >
+            <Plus size={12} />
+          </button>
         )}
       </div>
 
-      {/* color stops */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] text-muted-foreground">colors</span>
-          {colors.length < 4 && (
+      <div className="flex gap-6">
+        <div className="flex flex-col gap-1" role="group" aria-label="Type">
+          {GRADIENT_TYPES.map((t) => (
             <button
+              key={t.value}
               type="button"
-              onClick={addColor}
-              className="flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+              aria-pressed={gradientType === t.value}
+              onClick={() => handleGradientTypeChange(t.value)}
+              className={`rounded-none border px-3 py-1.5 text-[11px] transition-colors ${
+                gradientType === t.value
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground"
+              }`}
             >
-              <Plus size={10} />
-              add
+              {t.label}
             </button>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {colors.map((color, i) => (
-            <div key={i} className="group relative">
-              <div className="w-28">
-                <ColorInput value={color} onChange={(v) => updateColor(i, v)} />
-              </div>
-              {colors.length > 2 && (
-                <button
-                  type="button"
-                  onClick={() => removeColor(i)}
-                  className="absolute -right-1.5 -top-1.5 hidden rounded-full border border-border bg-background p-0.5 text-muted-foreground transition-colors hover:text-foreground group-hover:block"
-                >
-                  <X size={8} />
-                </button>
-              )}
-            </div>
           ))}
         </div>
-      </div>
 
-      {/* gradient type + controls — side by side */}
-      <div className="flex gap-6">
-        {/* gradient type */}
-        <div className="space-y-2">
-          <span className="text-[11px] text-muted-foreground">type</span>
-          <div className="flex flex-col gap-1">
-            {GRADIENT_TYPES.map((t) => (
-              <button
-                key={t.value}
-                type="button"
-                onClick={() => handleGradientTypeChange(t.value)}
-                className={`rounded-none border px-3 py-1.5 text-[11px] transition-colors ${
-                  gradientType === t.value
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* angle direction grid (linear only) */}
         {gradientType === "linear" && (
-          <div className="flex-1 space-y-2">
-            <span className="text-[11px] text-muted-foreground">angle</span>
-            <div className="grid grid-cols-3 gap-1">
-              {DIRECTION_ANGLES.map((d, i) => {
-                if (d.angle === -1) {
-                  // Center cell: custom angle input
-                  return (
-                    <Input
-                      key={i}
-                      type="number"
-                      min={0}
-                      max={360}
-                      value={angle}
-                      onChange={(e) => handleAngleChange(Number(e.target.value))}
-                      className="h-8 rounded-none border p-0 text-center font-mono text-[10px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                    />
-                  );
-                }
-                const active = angle === d.angle;
-                const Icon = d.icon!;
+          <div className="grid flex-1 grid-cols-3 gap-1" role="group" aria-label="Direction">
+            {DIRECTION_ANGLES.map((d, i) => {
+              if (d.angle === -1) {
+                return (
+                  <Input
+                    key={i}
+                    type="number"
+                    min={0}
+                    max={360}
+                    value={angle}
+                    aria-label="Angle"
+                    onChange={(e) => handleAngleChange(Number(e.target.value))}
+                    className="h-8 rounded-none border p-0 text-center font-mono text-[10px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
+                );
+              }
+              const active = angle === d.angle;
+              const Icon = d.icon!;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => handleAngleChange(d.angle)}
+                  className={cn(
+                    "flex h-8 items-center justify-center rounded-none border transition-colors",
+                    active
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon size={14} />
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {gradientType === "radial" && (
+          <div className="flex flex-1 flex-col gap-3">
+            <div className="grid grid-cols-3 gap-1" role="group" aria-label="Position">
+              {RADIAL_POSITIONS.map((pos) => {
+                const active = radialPosition === pos;
                 return (
                   <button
-                    key={i}
+                    key={pos}
                     type="button"
-                    onClick={() => handleAngleChange(d.angle)}
+                    title={pos}
+                    aria-label={pos}
+                    onClick={() => {
+                      setRadialPosition(pos);
+                      setSelectedPreset(null);
+                    }}
                     className={cn(
                       "flex h-8 items-center justify-center rounded-none border transition-colors",
+                      active
+                        ? "border-foreground bg-foreground"
+                        : "border-border hover:border-muted-foreground",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "size-2 rounded-full",
+                        active ? "bg-background" : "bg-muted-foreground/40",
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex gap-1" role="group" aria-label="Size">
+              {RADIAL_SIZES.map((s) => {
+                const active = radialSize === s.value;
+                return (
+                  <button
+                    key={s.value}
+                    type="button"
+                    onClick={() => {
+                      setRadialSize(s.value);
+                      setSelectedPreset(null);
+                    }}
+                    className={cn(
+                      "flex-1 rounded-none border px-3 py-1 text-[11px] font-medium transition-colors",
                       active
                         ? "border-foreground bg-foreground text-background"
                         : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground",
                     )}
                   >
-                    <Icon size={14} />
+                    {s.label}
                   </button>
                 );
               })}
-            </div>
-          </div>
-        )}
-
-        {/* radial controls — stacked beside type buttons */}
-        {gradientType === "radial" && (
-          <div className="flex flex-1 flex-col gap-4">
-            {/* position grid */}
-            <div className="space-y-2">
-              <span className="text-[11px] text-muted-foreground">position</span>
-              <div className="grid grid-cols-3 gap-1">
-                {RADIAL_POSITIONS.map((pos) => {
-                  const active = radialPosition === pos;
-                  return (
-                    <button
-                      key={pos}
-                      type="button"
-                      title={pos}
-                      onClick={() => {
-                        setRadialPosition(pos);
-                        setSelectedPreset(null);
-                      }}
-                      className={cn(
-                        "flex h-8 items-center justify-center rounded-none border transition-colors",
-                        active
-                          ? "border-foreground bg-foreground"
-                          : "border-border hover:border-muted-foreground",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "size-2 rounded-full",
-                          active ? "bg-background" : "bg-muted-foreground/40",
-                        )}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* size buttons — horizontal row */}
-            <div className="space-y-2">
-              <span className="text-[11px] text-muted-foreground">size</span>
-              <div className="flex gap-1">
-                {RADIAL_SIZES.map((s) => {
-                  const active = radialSize === s.value;
-                  return (
-                    <button
-                      key={s.value}
-                      type="button"
-                      onClick={() => {
-                        setRadialSize(s.value);
-                        setSelectedPreset(null);
-                      }}
-                      className={cn(
-                        "flex-1 rounded-none border px-3 py-1 text-[11px] font-medium transition-colors",
-                        active
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {s.label}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           </div>
         )}

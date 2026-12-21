@@ -1,38 +1,46 @@
+import babel from "@rolldown/plugin-babel";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
 
-import { SITE_URL } from "./src/lib/site";
+import { SITE_BASE_PATH, SITE_URL } from "./src/lib/site.ts";
 
 export default defineConfig({
+  base: `${SITE_BASE_PATH}/`,
   plugins: [
     cloudflare({
       viteEnvironment: { name: "ssr" },
-      experimental: { newConfig: true },
     }),
-    tsconfigPaths(),
     tailwindcss(),
     tanstackStart({
+      router: {
+        basepath: SITE_BASE_PATH,
+      },
       prerender: {
         enabled: true,
         autoSubfolderIndex: true,
-        crawlLinks: true,
+        crawlLinks: false,
         failOnError: true,
+        onSuccess: ({ page }) =>
+          page.path.replace(/\/+$/, "").endsWith("/showcase")
+            ? { sitemap: { exclude: true } }
+            : undefined,
       },
       sitemap: {
         enabled: true,
         host: SITE_URL,
       },
     }),
-    viteReact({
-      babel: {
-        plugins: ["babel-plugin-react-compiler"],
-      },
+    viteReact(),
+    babel({
+      presets: [reactCompilerPreset()],
     }),
   ],
+  resolve: {
+    tsconfigPaths: true,
+  },
   server: {
     port: 3000,
   },

@@ -2,9 +2,9 @@
   "ignorePatterns": [
     "node_modules/**",
     "dist/**",
+    ".cloudflare/**",
     ".wrangler/**",
     "coverage/**",
-    "src/routeTree.gen.ts",
-    "worker-configuration.d.ts"
+    "src/routeTree.gen.ts"
   ]
 }

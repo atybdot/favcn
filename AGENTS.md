@@ -12,15 +12,15 @@ pnpm check-types
 pnpm check           # oxlint + oxfmt --write
 ```
 
-`pnpm build` prerenders `/` and crawls internal links, so a broken route fails the build rather than the deploy. `dist/client/index.html` is the finished page, with the copy in the markup. Keep it that way: the build must not depend on client-side fetching to render content.
+`pnpm build` prerenders every static route, so a broken route fails the build rather than the deploy. The finished pages land in `.cloudflare/output/v1/workers/default/assets`, with the copy in the markup. Keep it that way: the build must not depend on client-side fetching to render content.
 
-After editing `cloudflare.config.ts`, run `pnpm cf-typegen` to regenerate `worker-configuration.d.ts`.
+After editing `cloudflare.config.ts`, run `pnpm cf-typegen` to regenerate `.cloudflare/types/index.d.ts`.
 
-## Pinned build versions
+## Build versions
 
-`@tanstack/react-start`, `@tanstack/react-router`, `@tanstack/router-plugin`, `@tanstack/react-router-devtools`, `vite`, `@cloudflare/vite-plugin` and `wrangler` are pinned to exact versions. Newer minors break the build: react-start 1.169 drops the client entry (rollup then looks for `index.html`), and wrangler 4.156+ rejects the `legacy_env` field that `@cloudflare/vite-plugin` 1.40 writes into `dist/server/wrangler.json`.
+`@cloudflare/vite-plugin` v2 and `cf` are prereleases and must move together: v2 writes Build Output to `.cloudflare/output`, and `wrangler` can no longer deploy it. Keep `@tanstack/react-start`, `@tanstack/react-router`, `@tanstack/router-plugin`, `@tanstack/react-router-devtools` and `vite` in step with each other. react-start 1.169+ requires Vite 8.
 
-Before raising any of them, run `pnpm build` and confirm `[prerender] Prerendered 1 pages`. Keep the seven versions in step with each other; they are tested as one set.
+After raising any of them, run `pnpm build` and confirm the `[prerender]` line lists every static route.
 
 ## Layout
 
@@ -42,7 +42,7 @@ src/
 
 Imports use the `@/` alias for `src/`. Write `@/components/ui/button`, `@/lib/utils`, `@/hooks/use-lazy-ref`.
 
-shadcn components go in `src/components/ui`, configured by the root `components.json`. Add one with `pnpm dlx shadcn@latest add <name>`; the CLI writes to the right place and rewrites imports.
+shadcn components go in `src/components/ui`, configured by the root `components.json`. The project uses the `base-lyra` style on Base UI (`@base-ui/react`), not Radix. Add one with `pnpm dlx shadcn@latest add <name>`; the CLI writes to the right place and rewrites imports.
 
 Design tokens are the `:root`, `.dark` and `@theme inline` blocks in `src/index.css`. Add a color there and use it as a Tailwind utility; don't hardcode oklch values in components.
 
@@ -52,6 +52,6 @@ TypeScript is strict with `noUnusedLocals` and `noUnusedParameters`, so remove u
 
 ## Deployment
 
-Deploys run in Cloudflare Workers Builds. The `favcn` worker is connected to `atybdot/favcn` in the Cloudflare dashboard and builds every push to `development`; there is no deploy step in GitHub Actions and no token stored in the repo.
+Deploys run in Cloudflare Workers Builds. The `favcn` worker is connected to `atybdot/favcn` on branch `development`; every push to that branch runs `pnpm install --frozen-lockfile && pnpm exec cf build` and deploys with `pnpm exec cf deploy --prebuilt`. There is no deploy step in GitHub Actions and no token stored in the repo. Previews are disabled. Use `cf`, not `wrangler`: plugin v2 emits Build Output that only `cf` understands.
 
-The worker serves `favcn.atyb.dev`. A hostname can only attach to one Worker, so the old `favcn-mono` must be deleted or detached before the first build of `favcn` can claim the domain.
+The app serves at `https://atyb.dev/favcn` behind `microfrontend-controller-worker`, which mounts the `favcn` service at `/favcn` and strips the prefix before forwarding. `favcn.atyb.dev` stays attached to the worker so the zone Single Redirect rule can 301 it to `https://atyb.dev/favcn`.

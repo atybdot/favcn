@@ -1,4 +1,4 @@
-import { defineWorker } from "@cloudflare/vite-plugin/experimental-config";
+import { defineConfig, defineWorker } from "cf/config";
 
 /**
  * Cloudflare Worker project configuration.
@@ -8,13 +8,18 @@ import { defineWorker } from "@cloudflare/vite-plugin/experimental-config";
  *
  * Run it on Node. Bun cannot load this file.
  */
-export default defineWorker({
-  name: "favcn",
-  entrypoint: "@tanstack/react-start/server-entry",
-  compatibilityDate: "2026-06-06",
-  compatibilityFlags: ["nodejs_compat"],
-  observability: {
-    enabled: true,
-  },
-  domains: ["favcn.atyb.dev"],
+export default defineConfig({
+  worker: defineWorker({
+    name: "favcn",
+    entrypoint: "@tanstack/react-start/server-entry",
+    compatibilityDate: "2026-06-06",
+    compatibilityFlags: ["nodejs_compat"],
+    observability: {
+      enabled: true,
+    },
+    assets: {
+      htmlHandling: "drop-trailing-slash",
+    },
+    domains: ["favcn.atyb.dev"],
+  }),
 });

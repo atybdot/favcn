@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Square, Circle, Triangle, Diamond, Hexagon, Star, Heart } from "lucide-react";
+import { Square, Circle, Triangle, Diamond, Hexagon, Star, Heart, PaintBucket } from "lucide-react";
 
 import { shapeToImage, type ShapeType, type ShapeSize } from "../lib/favicon";
 import { ColorSwatchPicker } from "./color-swatch-picker";
@@ -65,8 +65,7 @@ export function ShapePanel({ onImageReady }: ShapePanelProps): React.JSX.Element
   }, [shapeType, shapeSize, fillColor, backgroundColor]);
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* live preview */}
+    <div className="flex flex-col gap-5">
       <div className="flex justify-center">
         <canvas
           ref={previewRef}
@@ -76,71 +75,63 @@ export function ShapePanel({ onImageReady }: ShapePanelProps): React.JSX.Element
         />
       </div>
 
-      {/* shape type selector */}
-      <div className="space-y-2">
-        <span className="text-[11px] text-muted-foreground">shape</span>
-        <div className="grid grid-cols-3 gap-1">
-          {SHAPES.map((s) => {
-            const Icon = s.icon;
-            const active = shapeType === s.value;
-            return (
-              <button
-                key={s.value}
-                type="button"
-                title={s.label}
-                onClick={() => setShapeType(s.value)}
-                className={`flex items-center justify-center rounded-none border py-2 transition-colors ${
-                  active
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Icon size={16} />
-              </button>
-            );
-          })}
+      <div className="grid grid-cols-7 gap-1" role="group" aria-label="Shape">
+        {SHAPES.map((s) => {
+          const Icon = s.icon;
+          const active = shapeType === s.value;
+          return (
+            <button
+              key={s.value}
+              type="button"
+              title={s.label}
+              aria-label={s.label}
+              onClick={() => setShapeType(s.value)}
+              className={`flex items-center justify-center rounded-none border py-2 transition-colors ${
+                active
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Icon size={16} />
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-5 gap-1" role="group" aria-label="Size">
+        {SHAPE_SIZES.map((s) => {
+          const active = shapeSize === s.value;
+          return (
+            <button
+              key={s.value}
+              type="button"
+              onClick={() => setShapeSize(s.value)}
+              className={`rounded-none border py-1.5 text-[11px] transition-colors ${
+                active
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {s.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2" role="group" aria-label="Shape color">
+          <PaintBucket size={12} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          <ColorSwatchPicker value={fillColor} onChange={setFillColor} />
         </div>
-      </div>
-
-      {/* shape size */}
-      <div className="space-y-2">
-        <span className="text-[11px] text-muted-foreground">size</span>
-        <div className="grid grid-cols-5 gap-1 w-full">
-          {SHAPE_SIZES.map((s) => {
-            const active = shapeSize === s.value;
-            return (
-              <button
-                key={s.value}
-                type="button"
-                onClick={() => setShapeSize(s.value)}
-                className={`flex-1 rounded-none border py-1.5 text-[11px] transition-colors ${
-                  active
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {s.label}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2" role="group" aria-label="Background">
+          <Square size={12} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          <ColorSwatchPicker
+            value={backgroundColor}
+            onChange={setBackgroundColor}
+            withAlpha
+            withTransparent
+          />
         </div>
-      </div>
-
-      {/* shape fill color */}
-      <div className="space-y-2">
-        <span className="text-[11px] text-muted-foreground">shape color</span>
-        <ColorSwatchPicker value={fillColor} onChange={setFillColor} />
-      </div>
-
-      {/* background color */}
-      <div className="space-y-2">
-        <span className="text-[11px] text-muted-foreground">background color</span>
-        <ColorSwatchPicker
-          value={backgroundColor}
-          onChange={setBackgroundColor}
-          withAlpha
-          withTransparent
-        />
       </div>
     </div>
   );
