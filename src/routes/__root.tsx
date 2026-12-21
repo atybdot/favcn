@@ -122,6 +122,8 @@ const SEO_SCRIPT = JSON.stringify({
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: ({ matches }) => {
+    // Each route canonicalises to its own address, so a second page can never
+    // claim the home page's URL the way the old hardcoded value made it do.
     const canonical = canonicalUrl(matches[matches.length - 1]?.pathname ?? "/");
 
     return {

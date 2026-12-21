@@ -61,7 +61,7 @@ export function SeoContent({ collapsed = false }: { collapsed?: boolean }) {
                 <Link
                   key={link.tab}
                   to="/"
-                  search={{ tab: link.tab }}
+                  hash={link.tab}
                   className="underline underline-offset-4 transition-colors hover:text-foreground"
                 >
                   {link.label}
