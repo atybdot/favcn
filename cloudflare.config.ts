@@ -19,9 +19,6 @@ export default defineConfig({
     },
     assets: {
       htmlHandling: "drop-trailing-slash",
-      // Send document requests through the Worker so query-string variants can
-      // be 301'd to the clean URL instead of being served the same static HTML.
-      runWorkerFirst: ["/"],
     },
     domains: ["favcn.atyb.dev"],
   }),
